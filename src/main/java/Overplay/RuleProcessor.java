@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.Objects;
 
 public class RuleProcessor {
-    public static List<String> searchProcess(int target, ForgeRule[] rules) {
+    public static List<String> searchProcess(int work,int target, ForgeRule[] rules) {
 
         int marker;
         String rules_result = "";
@@ -61,7 +61,7 @@ public class RuleProcessor {
 
                     marker = target - marker;
 
-                    String res = RuleProcessor.minHit(marker);
+                    String res = RuleProcessor.minHit(work,marker);
                     int steps = RuleProcessor.countSteps(res);
 
                     if (steps < min_steps){
@@ -85,7 +85,7 @@ public class RuleProcessor {
                         rules_result = "-"+ rule.get(1)+rules_result;
                     }else{return List.of("Error in one of the rules","Null");}
                 }
-                forg_result=RuleProcessor.minHit(target-marker);
+                forg_result=RuleProcessor.minHit(work,target-marker);
             }
 
             return List.of(forg_result,rules_result);
@@ -143,14 +143,18 @@ public class RuleProcessor {
         }
         return List.of("null","null");
     }
-    public static String minHit(int target) {
+    public static String minHit(int work,int target) {
+        if (work==target){
+            return "No need";
+        }
+
         int[] moves = {16, -15, 13, -9, 7, -6, -3, 2};
 
         List<Integer> queueSum = new ArrayList<>();
         List<String> queuePath = new ArrayList<>();
         Set<Integer> visited = new HashSet<>();
 
-        queueSum.add(0);
+        queueSum.add(work);
         queuePath.add("");
         visited.add(0);
 

@@ -150,7 +150,7 @@ public class AnvilOverlayAbove {
 
             ForgeRule[] rules = recipe.getRules();
 
-            List<String> Process = RuleProcessor.searchProcess(forging.getWorkTarget(), rules);
+            List<String> Process = RuleProcessor.searchProcess(forging.getWork(),forging.getWorkTarget(), rules);
 
             graphics.drawString(
                     screen.getMinecraft().font,

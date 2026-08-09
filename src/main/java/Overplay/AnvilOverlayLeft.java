@@ -201,7 +201,7 @@ public class AnvilOverlayLeft {
 
             textY += 13;
 
-            List<String> Process = RuleProcessor.searchProcess(forging.getWorkTarget(), rules);
+            List<String> Process = RuleProcessor.searchProcess(forging.getWork(),forging.getWorkTarget(), rules);
 
             graphics.drawString(
                     screen.getMinecraft().font,
