@@ -1,4 +1,4 @@
-package com.example.tfcforgingassistant;
+package ForgingAssistant;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;

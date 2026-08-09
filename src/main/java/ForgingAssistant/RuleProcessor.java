@@ -1,4 +1,4 @@
-package com.example.tfcforgingassistant;
+package ForgingAssistant;
 
 import net.dries007.tfc.common.capabilities.forge.ForgeRule;
 

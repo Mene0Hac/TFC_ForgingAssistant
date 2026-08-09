@@ -1,4 +1,4 @@
-package com.example.tfcforgingassistant;
+package ForgingAssistant;
 
 import net.minecraftforge.fml.common.Mod;
 

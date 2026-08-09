@@ -1,7 +1,6 @@
-package com.example.tfcforgingassistant;
+package AutoForging;
 
 import net.dries007.tfc.common.capabilities.forge.ForgeStep;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraftforge.api.distmarker.Dist;

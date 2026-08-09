@@ -1,4 +1,4 @@
-package com.example.tfcforgingassistant;
+package ForgingAssistant;
 
 import com.mojang.blaze3d.platform.InputConstants;
 

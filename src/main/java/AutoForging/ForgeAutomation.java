@@ -1,4 +1,4 @@
-package com.example.tfcforgingassistant;
+package AutoForging;
 
 import net.dries007.tfc.common.capabilities.forge.ForgeStep;
 import net.dries007.tfc.network.PacketHandler;

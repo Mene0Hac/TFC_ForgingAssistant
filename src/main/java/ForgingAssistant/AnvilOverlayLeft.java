@@ -1,4 +1,4 @@
-package com.example.tfcforgingassistant;
+package ForgingAssistant;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -19,7 +19,6 @@ import net.dries007.tfc.common.capabilities.forge.Forging;
 import net.dries007.tfc.common.capabilities.forge.ForgingCapability;
 import net.dries007.tfc.common.recipes.AnvilRecipe;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
