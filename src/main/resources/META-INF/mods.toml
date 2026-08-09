@@ -1,0 +1,29 @@
+# The name of the mod loader type to load - for regular FML @Mod mods it should be javafml
+modLoader="javafml"
+
+# A version range to match for said mod loader
+loaderVersion="${loader_version_range}"
+
+# The license for your mod
+license="${mod_license}"
+
+[[mods]]
+modId="tfcforgingassistant"
+version="1.0.0"
+displayName="TFC Forging Assistant"
+authors="MeneHac"
+description='''Когда-нибудь напишу'''
+
+[[dependencies.tfcforgingassistant]]
+modId="forge"
+mandatory=true
+versionRange="${forge_version_range}"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.tfcforgingassistant]]
+modId="minecraft"
+mandatory=true
+versionRange="${minecraft_version_range}"
+ordering="NONE"
+side="BOTH"
