@@ -13,6 +13,8 @@ import net.minecraft.network.chat.Component;
 
 import net.dries007.tfc.common.container.AnvilContainer;
 
+import java.util.List;
+
 @Mod.EventBusSubscriber(
         modid = "tfcforgingassistant",
         value = Dist.CLIENT
@@ -48,11 +50,14 @@ public class AnvilButton {
                         Minecraft.getInstance().player.sendSystemMessage(
                                 Component.literal("[TFC DEBUG] КНОПКА НАЖАТА!")
                         );
-                        ForgeAutomation.start(
-                                ForgeStep.HIT_LIGHT,
+
+                        List<ForgeStep> moves = List.of(
                                 ForgeStep.DRAW,
+                                ForgeStep.HIT_LIGHT,
                                 ForgeStep.PUNCH
                         );
+
+                        ForgeAutomation.start(moves);
                     }
                 }
         ).bounds(

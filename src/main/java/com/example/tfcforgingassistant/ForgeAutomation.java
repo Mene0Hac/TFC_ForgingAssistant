@@ -5,34 +5,67 @@ import net.dries007.tfc.network.PacketHandler;
 import net.dries007.tfc.network.ScreenButtonPacket;
 import net.minecraftforge.network.PacketDistributor;
 
+import java.util.List;
+
 public class ForgeAutomation {
 
-    private static ForgeStep[] sequence;
-    private static int index = 0;
-    private static int tickDelay = 0;
+    private static List<ForgeStep> sequence = null;
+
+    private static int currentIndex = 0;
+
+    private static int delay = 0;
+
     private static boolean running = false;
 
 
-    public static void start(ForgeStep... steps) {
+    // =========================================================
+    // Запустить автоматическую ковку
+    // =========================================================
 
-        if (steps == null || steps.length == 0) {
+    public static void start(List<ForgeStep> steps) {
+
+        if (steps == null || steps.isEmpty()) {
             return;
         }
 
         sequence = steps;
-        index = 0;
-        tickDelay = 0;
+        currentIndex = 0;
+
+        delay = 0;
+
         running = true;
     }
 
 
+    // =========================================================
+    // Остановить
+    // =========================================================
+
     public static void stop() {
 
         running = false;
+
         sequence = null;
-        index = 0;
+
+        currentIndex = 0;
+
+        delay = 0;
     }
 
+
+    // =========================================================
+    // Работает ли автоматизация
+    // =========================================================
+
+    public static boolean isRunning() {
+
+        return running;
+    }
+
+
+    // =========================================================
+    // Вызывать каждый ClientTick
+    // =========================================================
 
     public static void tick() {
 
@@ -40,33 +73,46 @@ public class ForgeAutomation {
             return;
         }
 
-        if (sequence == null) {
+        if (sequence == null || sequence.isEmpty()) {
             stop();
             return;
         }
 
-        if (tickDelay > 0) {
-            tickDelay--;
+        // -----------------------------------------------------
+        // Задержка между ударами
+        // -----------------------------------------------------
+
+        if (delay > 0) {
+
+            delay--;
+
             return;
         }
 
-        if (index >= sequence.length) {
+
+        // -----------------------------------------------------
+        // Проверяем конец списка
+        // -----------------------------------------------------
+
+        if (currentIndex >= sequence.size()) {
+
             stop();
+
             return;
         }
 
-        ForgeStep step = sequence[index];
 
-        press(step);
+        // -----------------------------------------------------
+        // Получаем следующий шаг
+        // -----------------------------------------------------
 
-        index++;
-
-        // Задержка между действиями
-        tickDelay = 3;
-    }
+        ForgeStep step =
+                sequence.get(currentIndex);
 
 
-    private static void press(ForgeStep step) {
+        // -----------------------------------------------------
+        // Отправляем настоящий TFC-клик
+        // -----------------------------------------------------
 
         PacketHandler.send(
                 PacketDistributor.SERVER.noArg(),
@@ -75,5 +121,19 @@ public class ForgeAutomation {
                         null
                 )
         );
+
+
+        // -----------------------------------------------------
+        // Следующий шаг
+        // -----------------------------------------------------
+
+        currentIndex++;
+
+
+        // -----------------------------------------------------
+        // Задержка
+        // -----------------------------------------------------
+
+        delay = 3;
     }
 }
