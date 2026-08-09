@@ -1,5 +1,6 @@
-package ForgingAssistant;
+package Overplay;
 
+import ForgingAssistant.DebugEvents;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -204,7 +205,7 @@ public class AnvilOverlayLeft {
 
             graphics.drawString(
                     screen.getMinecraft().font,
-                    Process.get(0),
+                    RuleProcessor.Optimizer(Process.get(0)),
                     textX,
                     textY,
                     0xFFFFFFFF

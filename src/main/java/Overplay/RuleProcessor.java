@@ -1,4 +1,4 @@
-package ForgingAssistant;
+package Overplay;
 
 import net.dries007.tfc.common.capabilities.forge.ForgeRule;
 
@@ -88,7 +88,7 @@ public class RuleProcessor {
                 forg_result=RuleProcessor.minHit(target-marker);
             }
 
-            return List.of(Optimizer(forg_result),rules_result);
+            return List.of(forg_result,rules_result);
 
         } catch (Exception e) {
             return List.of("Critical error","Error");

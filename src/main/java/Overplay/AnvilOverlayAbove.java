@@ -1,5 +1,6 @@
-package ForgingAssistant;
+package Overplay;
 
+import ForgingAssistant.DebugEvents;
 import net.dries007.tfc.common.capabilities.forge.ForgeRule;
 import net.dries007.tfc.common.capabilities.forge.Forging;
 import net.dries007.tfc.common.capabilities.forge.ForgingCapability;
@@ -153,7 +154,7 @@ public class AnvilOverlayAbove {
 
             graphics.drawString(
                     screen.getMinecraft().font,
-                    Process.get(0),
+                    RuleProcessor.Optimizer(Process.get(0)),
                     panelX+5,
                     panelY+5,
                     0xFFFFFFFF
