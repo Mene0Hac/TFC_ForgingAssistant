@@ -33,6 +33,8 @@ import java.util.Objects;
 )
 public class AnvilButton {
 
+    private static boolean display = true;
+
     private static final ResourceLocation BUTTON_TEXTURE = new ResourceLocation("tfcforgingassistant", "textures/gui/auto_forge_button.png");
 
     private static ImageButton forgeButton;
@@ -40,74 +42,86 @@ public class AnvilButton {
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event) {
 
-        if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) {
-            return;
-        }
+        if (display) {
 
-        if (!(screen.getMenu() instanceof AnvilContainer)) {
-            return;
-        }
+            if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) {
+                return;
+            }
 
-        int x = screen.getGuiLeft() + 137;
-        int y = screen.getGuiTop() + 19;
+            if (!(screen.getMenu() instanceof AnvilContainer)) {
+                return;
+            }
 
-        forgeButton = new ImageButton(
-                x, y,
-                18, 18,
-                0, 0,
-                0,  // +18 = new page
-                BUTTON_TEXTURE,
-                18, 36, // 18x36
-                button -> {
-                    System.out.println("[TFC] AUTO FORGE");
-                    System.out.println("[TFC FORGING ASSISTANT] BUTTON CLICKED");
+            int x = screen.getGuiLeft() + 137;
+            int y = screen.getGuiTop() + 19;
 
-                    if (Minecraft.getInstance().player != null) {
+            forgeButton = new ImageButton(
+                    x, y,
+                    18, 18,
+                    0, 0,
+                    0,  // +18 = new page
+                    BUTTON_TEXTURE,
+                    18, 36, // 18x36
+                    button -> {
+                        System.out.println("[TFC] AUTO FORGE");
+                        System.out.println("[TFC FORGING ASSISTANT] BUTTON CLICKED");
 
-                        try {
-                            Screen main_scrin = event.getScreen();
-                            if (!(main_scrin instanceof AnvilScreen)) {return;}
-                            if (!(main_scrin instanceof AbstractContainerScreen<?> containerScreen)) {return;}
-                            if (!(containerScreen.getMenu() instanceof AnvilContainer menu)) {return;}
+                        if (Minecraft.getInstance().player != null) {
 
-                            ItemStack stack = menu.getSlot(0).getItem();
+                            try {
+                                Screen main_scrin = event.getScreen();
+                                if (!(main_scrin instanceof AnvilScreen)) {
+                                    return;
+                                }
+                                if (!(main_scrin instanceof AbstractContainerScreen<?> containerScreen)) {
+                                    return;
+                                }
+                                if (!(containerScreen.getMenu() instanceof AnvilContainer menu)) {
+                                    return;
+                                }
 
-                            Forging forging = ForgingCapability.get(stack);
+                                ItemStack stack = menu.getSlot(0).getItem();
 
-                            Level level = stack.getItem() == null ? null : net.minecraft.client.Minecraft.getInstance().level;
-                            if (level == null) {return;}
+                                Forging forging = ForgingCapability.get(stack);
 
-                            AnvilRecipe recipe = forging.getRecipe(level);
-                            if (recipe == null) {return;}
+                                Level level = stack.getItem() == null ? null : net.minecraft.client.Minecraft.getInstance().level;
+                                if (level == null) {
+                                    return;
+                                }
 
-                            ForgeRule[] rules = recipe.getRules();
+                                AnvilRecipe recipe = forging.getRecipe(level);
+                                if (recipe == null) {
+                                    return;
+                                }
 
-                            List<String> Process = RuleProcessor.searchProcess(forging.getWork(),forging.getWorkTarget(), rules);
+                                ForgeRule[] rules = recipe.getRules();
 
-                            List<ForgeStep> moves;
+                                List<String> Process = RuleProcessor.searchProcess(forging.getWork(), forging.getWorkTarget(), rules);
 
-                            if (!Objects.equals(Process.get(0), "No need")) {
-                                moves = parseMoves(Process.get(0)+", "+Process.get(1));
-                            }else{
-                                moves = parseMoves(Process.get(1));
+                                List<ForgeStep> moves;
+
+                                if (!Objects.equals(Process.get(0), "No need")) {
+                                    moves = parseMoves(Process.get(0) + ", " + Process.get(1));
+                                } else {
+                                    moves = parseMoves(Process.get(1));
+                                }
+                                ForgeAutomation.start(moves);
+
+                            } catch (Exception e) {
+                                Minecraft.getInstance().player.sendSystemMessage(
+                                        Component.literal("No material!"));
                             }
-                            ForgeAutomation.start(moves);
 
-                        } catch (Exception e) {
-                            Minecraft.getInstance().player.sendSystemMessage(
-                                    Component.literal("No material!"));
                         }
+                    },
 
-                    }
-                },
+                    Component.literal("Autoforging")
+            );
 
+            forgeButton.setTooltip(Tooltip.create(Component.literal("Autoforging")));
 
-                Component.literal("Autoforging")
-        );
-
-        forgeButton.setTooltip(Tooltip.create(Component.literal("Autoforging")));
-
-        event.addListener(forgeButton);
+            event.addListener(forgeButton);
+        }
     }
     public static List<ForgeStep> parseMoves(String input) {
 
