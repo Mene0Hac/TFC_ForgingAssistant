@@ -5,14 +5,14 @@ modLoader="javafml"
 loaderVersion="${loader_version_range}"
 
 # The license for your mod
-license="${mod_license}"
+license="MIT"
 
 [[mods]]
 modId="tfcforgingassistant"
-version="1.0.0"
+version="1.1.0"
 displayName="TFC Forging Assistant"
 authors="MeneHac"
-description='''Когда-нибудь напишу'''
+description='''Assistant for forging in TerraFirmaCraft'''
 
 [[dependencies.tfcforgingassistant]]
 modId="forge"

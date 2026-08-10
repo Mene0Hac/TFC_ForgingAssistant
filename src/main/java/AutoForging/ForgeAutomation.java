@@ -1,8 +1,13 @@
 package AutoForging;
 
 import net.dries007.tfc.common.capabilities.forge.ForgeStep;
+import net.dries007.tfc.common.capabilities.forge.Forging;
+import net.dries007.tfc.common.capabilities.forge.ForgingCapability;
 import net.dries007.tfc.network.PacketHandler;
 import net.dries007.tfc.network.ScreenButtonPacket;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.PacketDistributor;
 
 import java.util.List;
@@ -17,10 +22,13 @@ public class ForgeAutomation {
 
     private static boolean running = false;
 
+    private static boolean waitingForResult = false;
 
-    // =========================================================
-    // Запустить автоматическую ковку
-    // =========================================================
+    private static int waitTicks = 0;
+
+    private static final int MAX_WAIT_TICKS = 10;
+
+    private static int previousWork = 0;
 
     public static void start(List<ForgeStep> steps) {
 
@@ -28,18 +36,18 @@ public class ForgeAutomation {
             return;
         }
 
-        sequence = steps;
+        sequence = List.copyOf(steps);
+
         currentIndex = 0;
 
-        delay = 0;
+        //delay = 0;
+
+        waitingForResult = false;
+
+        waitTicks = 0;
 
         running = true;
     }
-
-
-    // =========================================================
-    // Остановить
-    // =========================================================
 
     public static void stop() {
 
@@ -49,23 +57,19 @@ public class ForgeAutomation {
 
         currentIndex = 0;
 
-        delay = 0;
+        waitingForResult = false;
+
+        waitTicks = 0;
+
+        //delay = 0;
+
+        previousWork = 0;
     }
-
-
-    // =========================================================
-    // Работает ли автоматизация
-    // =========================================================
 
     public static boolean isRunning() {
 
         return running;
     }
-
-
-    // =========================================================
-    // Вызывать каждый ClientTick
-    // =========================================================
 
     public static void tick() {
 
@@ -73,46 +77,84 @@ public class ForgeAutomation {
             return;
         }
 
-        if (sequence == null || sequence.isEmpty()) {
+        Minecraft mc = Minecraft.getInstance();
+
+        if (mc.player == null || mc.level == null) {
             stop();
             return;
         }
 
-        // -----------------------------------------------------
-        // Задержка между ударами
-        // -----------------------------------------------------
+        if (!(mc.screen instanceof AbstractContainerScreen<?> screen)) {
+            stop();
+            return;
+        }
 
-        if (delay > 0) {
+        //if (delay > 0) { delay--; return; }
 
-            delay--;
+        if (screen.getMenu().slots.size() == 0) {
+            stop();
+            return;
+        }
+
+        ItemStack stack = screen.getMenu().getSlot(0).getItem();
+
+        if (stack.isEmpty()) {
+            stop();
+            return;
+        }
+
+        Forging forging = ForgingCapability.get(stack);
+
+        if (forging == null) {
+            stop();
+            return;
+        }
+
+        if (waitingForResult) {
+
+            int currentWork = forging.getWork();
+
+            if (currentWork != previousWork) {
+
+                waitingForResult = false;
+
+                waitTicks = 0;
+
+                currentIndex++;
+
+                return;
+            }
+
+            waitTicks++;
+
+            if (waitTicks >= MAX_WAIT_TICKS) {
+
+                stop();
+
+                return;
+            }
 
             return;
         }
 
-
-        // -----------------------------------------------------
-        // Проверяем конец списка
-        // -----------------------------------------------------
-
-        if (currentIndex >= sequence.size()) {
+        if (sequence == null || currentIndex >= sequence.size()) {
 
             stop();
 
             return;
         }
 
+        ForgeStep step = sequence.get(currentIndex);
+        previousWork = forging.getWork();
 
-        // -----------------------------------------------------
-        // Получаем следующий шаг
-        // -----------------------------------------------------
+        if (!forging.getSteps().any()
+                && forging.getWork() == 0
+                && step.step() < 0) {
 
-        ForgeStep step =
-                sequence.get(currentIndex);
+            stop();
 
-
-        // -----------------------------------------------------
-        // Отправляем настоящий TFC-клик
-        // -----------------------------------------------------
+            return;
+        }
 
         PacketHandler.send(
                 PacketDistributor.SERVER.noArg(),
@@ -122,18 +164,10 @@ public class ForgeAutomation {
                 )
         );
 
+        //delay = 3;
 
-        // -----------------------------------------------------
-        // Следующий шаг
-        // -----------------------------------------------------
+        waitingForResult = true;
 
-        currentIndex++;
-
-
-        // -----------------------------------------------------
-        // Задержка
-        // -----------------------------------------------------
-
-        delay = 3;
+        waitTicks = 0;
     }
 }

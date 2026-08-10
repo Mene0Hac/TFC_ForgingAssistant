@@ -25,6 +25,7 @@ import net.dries007.tfc.common.container.AnvilContainer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Mod.EventBusSubscriber(
         modid = "tfcforgingassistant",
@@ -81,25 +82,30 @@ public class AnvilButton {
 
                             ForgeRule[] rules = recipe.getRules();
 
-                            List<String> Process = RuleProcessor.searchProcess(0,forging.getWorkTarget(), rules);
+                            List<String> Process = RuleProcessor.searchProcess(forging.getWork(),forging.getWorkTarget(), rules);
 
-                            List<ForgeStep> moves = parseMoves(Process.get(0)+", "+Process.get(1));
+                            List<ForgeStep> moves;
 
+                            if (!Objects.equals(Process.get(0), "No need")) {
+                                moves = parseMoves(Process.get(0)+", "+Process.get(1));
+                            }else{
+                                moves = parseMoves(Process.get(1));
+                            }
                             ForgeAutomation.start(moves);
 
                         } catch (Exception e) {
                             Minecraft.getInstance().player.sendSystemMessage(
-                                    Component.literal("[Forging Assistant] No recipe selected!"));
+                                    Component.literal("No material!"));
                         }
 
                     }
                 },
 
 
-                Component.literal("Auto Forge")
+                Component.literal("Autoforging")
         );
 
-        forgeButton.setTooltip(Tooltip.create(Component.literal("Auto Forge")));
+        forgeButton.setTooltip(Tooltip.create(Component.literal("Autoforging")));
 
         event.addListener(forgeButton);
     }
