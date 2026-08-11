@@ -1,7 +1,9 @@
 package AutoForging;
 
 import Overplay.RuleProcessor;
+import Statistics.ForgingCounter;
 import net.dries007.tfc.client.screen.AnvilScreen;
+import net.dries007.tfc.common.blockentities.AnvilBlockEntity;
 import net.dries007.tfc.common.capabilities.forge.ForgeRule;
 import net.dries007.tfc.common.capabilities.forge.ForgeStep;
 import net.dries007.tfc.common.capabilities.forge.Forging;
@@ -48,10 +50,13 @@ public class AnvilButton {
                 return;
             }
 
-            if (!(screen.getMenu() instanceof AnvilContainer)) {
+            if (!(screen.getMenu() instanceof AnvilContainer menu)) {
                 return;
             }
 
+            List<Integer> tiers = getInfo(menu); // item_tier, anvil_tier, made
+            boolean canWork = false;
+            int color = 18;
             int x = screen.getGuiLeft() + 137;
             int y = screen.getGuiTop() + 19;
 
@@ -60,9 +65,8 @@ public class AnvilButton {
                 isCreative = Minecraft.getInstance().player.isCreative();
             }
 
-            int color = 18;
-
-            if (isCreative){
+            if ((false) || (tiers.get(0)<tiers.get(1)) || ((Objects.equals(tiers.get(0), tiers.get(1))) & (tiers.get(2)>0)) ) {
+                canWork = true;
                 color = 0;
             }
 
@@ -80,16 +84,13 @@ public class AnvilButton {
                         if (Minecraft.getInstance().player != null) {
 
                             try {
-                                Screen main_scrin = event.getScreen();
-                                if (!(main_scrin instanceof AnvilScreen)) {
-                                    return;
-                                }
-                                if (!(main_scrin instanceof AbstractContainerScreen<?> containerScreen)) {
-                                    return;
-                                }
-                                if (!(containerScreen.getMenu() instanceof AnvilContainer menu)) {
-                                    return;
-                                }
+
+                                Minecraft.getInstance().player.sendSystemMessage(
+                                        Component.literal("Item: "+ tiers.get(0)));
+                                Minecraft.getInstance().player.sendSystemMessage(
+                                        Component.literal("Anvil: "+ tiers.get(1)));
+                                Minecraft.getInstance().player.sendSystemMessage(
+                                        Component.literal("Made: "+ tiers.get(2)));
 
                                 ItemStack stack = menu.getSlot(0).getItem();
 
@@ -188,4 +189,49 @@ public class AnvilButton {
 
         return result;
     }
+    private static List<Integer> getInfo(AnvilContainer menu){
+        try {
+            ItemStack stack = menu.getSlot(0).getItem(); //main slot
+
+            if (stack.isEmpty()) {
+                return error();
+            }
+
+            Level level = stack.getItem() == null
+                    ? null
+                    : net.minecraft.client.Minecraft
+                    .getInstance()
+                    .level;
+
+            if (level == null) {
+                return error();
+            }
+
+            Forging forging =
+                    ForgingCapability.get(stack);
+
+            if (forging == null) {
+                return error();
+            }
+
+            AnvilRecipe recipe =
+                    forging.getRecipe(level);
+
+            if (recipe == null) {
+                return error();
+            }
+            ItemStack resultStack = recipe.getResultItem(level.registryAccess());
+            ResourceLocation currentId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(resultStack.getItem());
+
+            int made = ForgingCounter.getCount(currentId.toString());
+            int itemTier = recipe.getMinTier();
+            AnvilBlockEntity anvil = menu.getBlockEntity();
+            int anvilTier = anvil.getTier();
+
+            return List.of(itemTier, anvilTier, made);
+        } catch (Exception e) {
+            return error();
+        }
+    }
+    private static List<Integer> error(){return List.of(-1,0,0);}
 }

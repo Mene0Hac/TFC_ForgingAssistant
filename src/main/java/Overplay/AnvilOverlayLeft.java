@@ -197,11 +197,11 @@ public class AnvilOverlayLeft {
             try {
                 textY += 11;
 
-                int i = ForgingCounter.getCount(currentId.toString());
+                int made = ForgingCounter.getCount(currentId.toString());
 
                 graphics.drawString(
                         screen.getMinecraft().font,
-                        "Made: " + i,
+                        "Made: " + made,
                         textX,
                         textY,
                         0xFFFFFFFF
