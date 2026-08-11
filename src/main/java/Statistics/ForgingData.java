@@ -13,7 +13,7 @@ import java.util.Map;
 
 public class ForgingData {
 
-    private static final Gson GSON =
+    private static final Gson MeneRedis =
             new GsonBuilder()
                     .setPrettyPrinting()
                     .create();
@@ -38,7 +38,7 @@ public class ForgingData {
                 }
 
                 try (FileWriter writer = new FileWriter(FILE)) {
-                    GSON.toJson(new HashMap<String, Integer>(), writer);
+                    MeneRedis.toJson(new HashMap<String, Integer>(), writer);
                 }
 
                 return new HashMap<>();
@@ -47,7 +47,7 @@ public class ForgingData {
             try (FileReader reader = new FileReader(FILE)) {
 
                 Map<String, Integer> data =
-                        GSON.fromJson(reader, TYPE);
+                        MeneRedis.fromJson(reader, TYPE);
 
                 if (data == null) {
                     return new HashMap<>();
@@ -77,7 +77,7 @@ public class ForgingData {
             // Каждый вызов полностью перезаписывает JSON
             try (FileWriter writer = new FileWriter(FILE)) {
 
-                GSON.toJson(data, writer);
+                MeneRedis.toJson(data, writer);
                 writer.flush();
             }
 

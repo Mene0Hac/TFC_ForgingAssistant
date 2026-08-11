@@ -2,10 +2,13 @@ package Overplay;
 
 import ForgingAssistant.DebugEvents;
 import jdk.dynalink.beans.StaticClass;
+import net.dries007.tfc.common.blockentities.AnvilBlockEntity;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -84,9 +87,11 @@ public class AnvilOverlayLeft {
 
             //drawer
             renderDebugInfo(
+                    menu,
                     event.getGuiGraphics(),
                     containerScreen,
                     stack,
+                    level,
                     forging,
                     recipe
             );
@@ -94,9 +99,11 @@ public class AnvilOverlayLeft {
     }
 
     private static void renderDebugInfo(
+            AnvilContainer menu,
             GuiGraphics graphics,
             AbstractContainerScreen<?> screen,
             ItemStack stack,
+            Level level,
             Forging forging,
             AnvilRecipe recipe
     ) {
@@ -106,9 +113,9 @@ public class AnvilOverlayLeft {
             int guiLeft = screen.getGuiLeft();
             int guiTop = screen.getGuiTop();
 
-            int width = 150;
+            int width = 170; //150
 
-            int x = guiLeft - width - 10;
+            int x = guiLeft - width - 4;
             int y = guiTop + 10;
 
 
@@ -128,35 +135,34 @@ public class AnvilOverlayLeft {
 
             graphics.drawString(
                     screen.getMinecraft().font,
-                    stack.getHoverName(),
+                    "Use: "+stack.getHoverName().getString(),
                     textX,
                     textY,
                     0xFFFFFFFF
             );
 
-            textY += 14;
 
-            int count = -1;
+            ItemStack resultStack = recipe.getResultItem(level.registryAccess());
 
-            try{
-                String itemId =
-                        BuiltInRegistries.ITEM
-                                .getKey(stack.getItem())
-                                .toString();
+            String resultName = resultStack.getHoverName().getString();
 
-                count = ForgingCounter.getCount(itemId);
+            ResourceLocation currentId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(resultStack.getItem());
+            try {
+                textY += 11;
+
+                //String name = Component.translatable(currentId.toLanguageKey("item")).getString();
+
+                graphics.drawString(
+                        screen.getMinecraft().font,
+                        "Do: " + resultName,
+                        textX,
+                        textY,
+                        0xFFFFFFFF
+                );
             } catch (Exception e) {
             }
 
-            graphics.drawString(
-                    screen.getMinecraft().font,
-                    "Do: " + count,
-                    textX,
-                    textY,
-                    0xFFFFFFFF
-            );
-
-            textY += 11;
+            textY += 14;
 
             graphics.drawString(
                     screen.getMinecraft().font,
@@ -187,6 +193,47 @@ public class AnvilOverlayLeft {
                     textY,
                     0xFFFFFFFF
             );
+
+            try {
+                textY += 11;
+
+                int i = ForgingCounter.getCount(currentId.toString());
+
+                graphics.drawString(
+                        screen.getMinecraft().font,
+                        "Made: " + i,
+                        textX,
+                        textY,
+                        0xFFFFFFFF
+                );
+
+                textY += 11;
+
+                int itemTier = recipe.getMinTier();
+
+                graphics.drawString(
+                        screen.getMinecraft().font,
+                        "Item tier: "+itemTier,
+                        textX,
+                        textY,
+                        0xFFFFFFFF
+                );
+
+                textY += 11;
+
+                AnvilBlockEntity anvil = menu.getBlockEntity();
+                int anvilTier = anvil.getTier();
+
+                graphics.drawString(
+                        screen.getMinecraft().font,
+                        "Anvil tier: "+anvilTier,
+                        textX,
+                        textY,
+                        0xFFFFFFFF
+                );
+            } catch (Exception e) {
+            }
+
 
             textY += 13;
 

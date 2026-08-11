@@ -74,7 +74,6 @@ public class AnvilOverlayAbove {
         try {
             int left = screen.getGuiLeft();
 
-            // Панель над инвентарём
             int panelX = left;
             int panelY = screen.getGuiTop() - 60;
 
@@ -137,10 +136,10 @@ public class AnvilOverlayAbove {
 
             panelY += 13;
 
-            // Остальная информация
             graphics.drawString(
                     screen.getMinecraft().font,
-                    "Target: " + forging.getWorkTarget(),
+                    //"Target: " + forging.getWorkTarget(),
+                    "do: "+ forging,
                     panelX+5,
                     panelY+5,
                     0xFFFFFFFF
