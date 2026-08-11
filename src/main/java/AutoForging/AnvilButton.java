@@ -9,6 +9,7 @@ import net.dries007.tfc.common.capabilities.forge.ForgeStep;
 import net.dries007.tfc.common.capabilities.forge.Forging;
 import net.dries007.tfc.common.capabilities.forge.ForgingCapability;
 import net.dries007.tfc.common.recipes.AnvilRecipe;
+import net.minecraft.client.gui.GuiGraphics; // Импорт для отрисовки
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -37,6 +38,8 @@ public class AnvilButton {
 
     private static boolean display = true;
 
+    private static boolean canWork = false;
+
     private static final ResourceLocation BUTTON_TEXTURE = new ResourceLocation("tfcforgingassistant", "textures/gui/auto_forge_button.png");
 
     private static ImageButton forgeButton;
@@ -54,26 +57,13 @@ public class AnvilButton {
                 return;
             }
 
-            List<Integer> tiers = getInfo(menu); // item_tier, anvil_tier, made
-            boolean canWork = false;
-            int color = 18;
             int x = screen.getGuiLeft() + 137;
             int y = screen.getGuiTop() + 19;
-
-            boolean isCreative = false;
-            if (Minecraft.getInstance().player != null) {
-                isCreative = Minecraft.getInstance().player.isCreative();
-            }
-
-            if ((false) || (tiers.get(0)<tiers.get(1)) || ((Objects.equals(tiers.get(0), tiers.get(1))) & (tiers.get(2)>0)) ) {
-                canWork = true;
-                color = 0;
-            }
 
             forgeButton = new ImageButton(
                     x, y,
                     18, 18,
-                    0, color,
+                    0, 18,
                     0,  // +18 = new page
                     BUTTON_TEXTURE,
                     18, 36, // 18x36
@@ -84,41 +74,38 @@ public class AnvilButton {
                         if (Minecraft.getInstance().player != null) {
 
                             try {
+                                if (canWork) {
 
-                                Minecraft.getInstance().player.sendSystemMessage(
-                                        Component.literal("Item: "+ tiers.get(0)));
-                                Minecraft.getInstance().player.sendSystemMessage(
-                                        Component.literal("Anvil: "+ tiers.get(1)));
-                                Minecraft.getInstance().player.sendSystemMessage(
-                                        Component.literal("Made: "+ tiers.get(2)));
+                                    ItemStack stack = menu.getSlot(0).getItem();
 
-                                ItemStack stack = menu.getSlot(0).getItem();
+                                    Forging forging = ForgingCapability.get(stack);
 
-                                Forging forging = ForgingCapability.get(stack);
+                                    Level level = stack.getItem() == null ? null : net.minecraft.client.Minecraft.getInstance().level;
+                                    if (level == null) {
+                                        return;
+                                    }
 
-                                Level level = stack.getItem() == null ? null : net.minecraft.client.Minecraft.getInstance().level;
-                                if (level == null) {
-                                    return;
+                                    AnvilRecipe recipe = forging.getRecipe(level);
+                                    if (recipe == null) {
+                                        return;
+                                    }
+
+                                    ForgeRule[] rules = recipe.getRules();
+
+                                    List<String> Process = RuleProcessor.searchProcess(forging.getWork(), forging.getWorkTarget(), rules);
+
+                                    List<ForgeStep> moves;
+
+                                    if (!Objects.equals(Process.get(0), "No need")) {
+                                        moves = parseMoves(Process.get(0) + ", " + Process.get(1));
+                                    } else {
+                                        moves = parseMoves(Process.get(1));
+                                    }
+                                    ForgeAutomation.start(moves);
+                                }else{
+                                        Minecraft.getInstance().player.sendSystemMessage(
+                                                Component.literal("The recipe has not yet been unlocked!"));
                                 }
-
-                                AnvilRecipe recipe = forging.getRecipe(level);
-                                if (recipe == null) {
-                                    return;
-                                }
-
-                                ForgeRule[] rules = recipe.getRules();
-
-                                List<String> Process = RuleProcessor.searchProcess(forging.getWork(), forging.getWorkTarget(), rules);
-
-                                List<ForgeStep> moves;
-
-                                if (!Objects.equals(Process.get(0), "No need")) {
-                                    moves = parseMoves(Process.get(0) + ", " + Process.get(1));
-                                } else {
-                                    moves = parseMoves(Process.get(1));
-                                }
-                                ForgeAutomation.start(moves);
-
                             } catch (Exception e) {
                                 Minecraft.getInstance().player.sendSystemMessage(
                                         Component.literal("No material!"));
@@ -128,13 +115,32 @@ public class AnvilButton {
                     },
 
                     Component.literal("Autoforging")
-            );
+            ) {
+                @Override
+                public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+
+                    List<Integer> tiers = getInfo(menu);
+                    canWork = false;
+                    int color = 18;
+                    boolean isCreative = false;
+                    if (Minecraft.getInstance().player != null) {
+                        isCreative = Minecraft.getInstance().player.isCreative();
+                    }
+                    if ((isCreative) || (tiers.get(0) < tiers.get(1)) || ((Objects.equals(tiers.get(0), tiers.get(1))) & (tiers.get(2) > 0))) {
+                        canWork = true;
+                        color = 0;
+                    }
+                    guiGraphics.blit(BUTTON_TEXTURE, this.getX(), this.getY(), 0, color, this.width, this.height, 18, 36);
+
+                }
+            };
 
             forgeButton.setTooltip(Tooltip.create(Component.literal("Autoforging")));
 
             event.addListener(forgeButton);
         }
     }
+
     public static List<ForgeStep> parseMoves(String input) {
 
         List<ForgeStep> result = new ArrayList<>();
@@ -189,6 +195,7 @@ public class AnvilButton {
 
         return result;
     }
+
     private static List<Integer> getInfo(AnvilContainer menu){
         try {
             ItemStack stack = menu.getSlot(0).getItem(); //main slot
@@ -233,5 +240,6 @@ public class AnvilButton {
             return error();
         }
     }
-    private static List<Integer> error(){return List.of(-1,0,0);}
+
+    private static List<Integer> error(){return List.of(-1,-2,0);}
 }

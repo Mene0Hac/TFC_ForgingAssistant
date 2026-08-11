@@ -36,7 +36,7 @@ import java.util.Objects;
         value = Dist.CLIENT
 )
 public class DebugEvents {
-    public static String helperFlag = "above";
+    public static String helperFlag = "none";
     private static long seed = 0L;
 
     @SubscribeEvent
@@ -96,7 +96,7 @@ public class DebugEvents {
             }else{
                 DebugEvents.helperFlag="above";
             }
-            send(mc.player,DebugEvents.helperFlag);
+            send(mc.player,"display: "+DebugEvents.helperFlag);
 
             //for debug
             //if (mc.hasSingleplayerServer()) {DebugEvents.seed = mc.getSingleplayerServer().overworld().getSeed();}
