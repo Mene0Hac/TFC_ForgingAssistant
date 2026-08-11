@@ -1,9 +1,11 @@
 package Overplay;
 
 import ForgingAssistant.DebugEvents;
+import jdk.dynalink.beans.StaticClass;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -22,6 +24,7 @@ import net.dries007.tfc.common.recipes.AnvilRecipe;
 
 import java.util.List;
 import java.util.Objects;
+import Statistics.ForgingCounter;
 
 @Mod.EventBusSubscriber(
         modid = "tfcforgingassistant",
@@ -132,6 +135,28 @@ public class AnvilOverlayLeft {
             );
 
             textY += 14;
+
+            int count = -1;
+
+            try{
+                String itemId =
+                        BuiltInRegistries.ITEM
+                                .getKey(stack.getItem())
+                                .toString();
+
+                count = ForgingCounter.getCount(itemId);
+            } catch (Exception e) {
+            }
+
+            graphics.drawString(
+                    screen.getMinecraft().font,
+                    "Do: " + count,
+                    textX,
+                    textY,
+                    0xFFFFFFFF
+            );
+
+            textY += 11;
 
             graphics.drawString(
                     screen.getMinecraft().font,
