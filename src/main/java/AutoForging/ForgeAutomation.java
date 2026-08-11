@@ -32,6 +32,10 @@ public class ForgeAutomation {
 
     public static void start(List<ForgeStep> steps) {
 
+        if (running){
+            return;
+        }
+
         if (steps == null || steps.isEmpty()) {
             return;
         }
