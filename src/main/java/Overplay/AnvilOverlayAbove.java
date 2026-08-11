@@ -61,13 +61,14 @@ public class AnvilOverlayAbove {
             AnvilRecipe recipe =
                     forging.getRecipe(level);
 
-            drawForgePanel(graphics, screen,forging,recipe);
+            drawForgePanel(graphics, screen,level ,forging,recipe);
         }
     }
 
     private static void drawForgePanel(
             GuiGraphics graphics,
             AbstractContainerScreen<?> screen,
+            Level level,
             Forging forging,
             AnvilRecipe recipe
     ) {
@@ -136,10 +137,14 @@ public class AnvilOverlayAbove {
 
             panelY += 13;
 
+            ItemStack resultStack = recipe.getResultItem(level.registryAccess());
+
+            String resultName = resultStack.getHoverName().getString();
+
             graphics.drawString(
                     screen.getMinecraft().font,
                     //"Target: " + forging.getWorkTarget(),
-                    "do: "+ forging,
+                    resultName,
                     panelX+5,
                     panelY+5,
                     0xFFFFFFFF

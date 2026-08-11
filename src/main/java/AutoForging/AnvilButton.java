@@ -55,10 +55,21 @@ public class AnvilButton {
             int x = screen.getGuiLeft() + 137;
             int y = screen.getGuiTop() + 19;
 
+            boolean isCreative = false;
+            if (Minecraft.getInstance().player != null) {
+                isCreative = Minecraft.getInstance().player.isCreative();
+            }
+
+            int color = 18;
+
+            if (isCreative){
+                color = 0;
+            }
+
             forgeButton = new ImageButton(
                     x, y,
                     18, 18,
-                    0, 0,
+                    0, color,
                     0,  // +18 = new page
                     BUTTON_TEXTURE,
                     18, 36, // 18x36

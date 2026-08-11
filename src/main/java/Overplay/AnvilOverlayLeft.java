@@ -115,8 +115,8 @@ public class AnvilOverlayLeft {
 
             int width = 170; //150
 
-            int x = guiLeft - width - 4;
-            int y = guiTop + 10;
+            int x = guiLeft - width - 10;
+            int y = guiTop + 4;
 
 
             int textX = x + 7;
