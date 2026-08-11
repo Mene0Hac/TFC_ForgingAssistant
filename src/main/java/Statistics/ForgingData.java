@@ -21,11 +21,12 @@ public class ForgingData {
     private static final File FILE =
             new File("config/tfcassistant.json");
 
+    // Обновляем тип для поддержки миров: Map<НазваниеМира, Map<Предмет, Количество>>
     private static final Type TYPE =
-            new TypeToken<Map<String, Integer>>() {}.getType();
+            new TypeToken<Map<String, Map<String, Integer>>>() {}.getType();
 
 
-    public static Map<String, Integer> load() {
+    public static Map<String, Map<String, Integer>> load() {
 
         try {
 
@@ -38,7 +39,7 @@ public class ForgingData {
                 }
 
                 try (FileWriter writer = new FileWriter(FILE)) {
-                    MeneRedis.toJson(new HashMap<String, Integer>(), writer);
+                    MeneRedis.toJson(new HashMap<String, Map<String, Integer>>(), writer);
                 }
 
                 return new HashMap<>();
@@ -46,7 +47,7 @@ public class ForgingData {
 
             try (FileReader reader = new FileReader(FILE)) {
 
-                Map<String, Integer> data =
+                Map<String, Map<String, Integer>> data =
                         MeneRedis.fromJson(reader, TYPE);
 
                 if (data == null) {
@@ -64,7 +65,7 @@ public class ForgingData {
         }
     }
 
-    public static void save(Map<String, Integer> data) {
+    public static void save(Map<String, Map<String, Integer>> data) {
 
         try {
 
@@ -74,7 +75,6 @@ public class ForgingData {
                 parent.mkdirs();
             }
 
-            // Каждый вызов полностью перезаписывает JSON
             try (FileWriter writer = new FileWriter(FILE)) {
 
                 MeneRedis.toJson(data, writer);
