@@ -102,6 +102,7 @@ public class AnvilButton {
                                         moves = parseMoves(Process.get(1));
                                     }
                                     ForgeAutomation.start(moves);
+                                    //InstantForge.forge(moves);
                                 }else{
                                         Minecraft.getInstance().player.sendSystemMessage(
                                                 Component.literal("The recipe has not yet been unlocked!"));
